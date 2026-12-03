@@ -1,0 +1,38 @@
+name: offline tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Import check (app + service + full registry)
+        run: |
+          python - <<'PY'
+          import langgraph_app.main
+          import langgraph_app.service
+          from langgraph_app.agents.registry import list_agent_names
+          from langgraph_app.tools.registry import list_tool_names
+          print(f"registry OK: {len(list_agent_names())} agents, {len(list_tool_names())} tools")
+          assert len(list_agent_names()) >= 32
+          assert len(list_tool_names()) >= 130
+          PY
+
+      - name: Offline unit & API tests (no network)
+        run: pytest tests -m "not live and not slow" -q

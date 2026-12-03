@@ -31,7 +31,10 @@ def _run_bioinformatics_agent(
             result = tools["bioinformatics_knowledge"](question=question)
             tool_results["bioinformatics_knowledge"] = result
         except Exception as e:
-            tool_results["bioinformatics_knowledge"] = {"status": "error", "summary": str(e)}
+            tool_results["bioinformatics_knowledge"] = {
+                "status": "error",
+                "summary": str(e),
+            }
 
     output["tool_results"] = tool_results
     successes = [k for k, v in tool_results.items() if v.get("status") == "success"]
@@ -50,11 +53,13 @@ def _run_bioinformatics_agent(
     return output
 
 
-register_agent(AgentMeta(
-    name="bioinformatics",
-    description="Bioinformatics expert — NGS analysis, variant calling, pathway enrichment, genome assembly, phylogenetics, structural bioinformatics, tool/pipeline recommendations. LLM-powered for ANY bioinformatics question.",
-    domain="bioinformatics",
-    tool_names=["bioinformatics_knowledge"],
-    requires_llm=True,
-    run_func=_run_bioinformatics_agent,
-))
+register_agent(
+    AgentMeta(
+        name="bioinformatics",
+        description="Bioinformatics expert — NGS analysis, variant calling, pathway enrichment, genome assembly, phylogenetics, structural bioinformatics, tool/pipeline recommendations. LLM-powered for ANY bioinformatics question.",
+        domain="bioinformatics",
+        tool_names=["bioinformatics_knowledge"],
+        requires_llm=True,
+        run_func=_run_bioinformatics_agent,
+    )
+)

@@ -12,7 +12,7 @@ Pattern:
         "Answer any chemistry question: mechanisms, reactions, theory, ..."))
 
 Each knowledge tool:
-- ALWAYS returns status="success" (never abstains)
+- Returns status="abstain" when no LLM is configured, "error" when the LLM call fails
 - Uses DeepSeek with a domain-specific system prompt
 - Returns structured output: thought, answer, confidence, references
 """
@@ -21,35 +21,76 @@ from typing import Any
 from .registry import ToolMeta
 
 
-def _build_knowledge_func(domain: str, domain_label: str, system_prompt: str):
+def _build_knowledge_func(
+    domain: str, domain_label: str, system_prompt: str, tool_name: str | None = None
+):
     """Factory: returns a tool function bound to a specific domain."""
 
-    def _knowledge_tool(question: str = "", **kwargs) -> dict[str, Any]:
-        import json
-        from langgraph_app.config import (
-            LLM_PROVIDER, DEEPSEEK_API_KEY, DEEPSEEK_PRO_MODEL, DEEPSEEK_BASE_URL,
-            MODEL_ID, OPENAI_API_KEY, OPENAI_BASE_URL,
-        )
-        from openai import OpenAI
+    tool = tool_name or f"{domain}_knowledge"  # several domains register more than one knowledge tool
 
+    def _knowledge_tool(question: str = "", **kwargs) -> dict[str, Any]:
+        from langgraph_app.bootstrap import get_llm_status
+        from langgraph_app.config import (
+            LLM_PROVIDER,
+            DEEPSEEK_API_KEY,
+            DEEPSEEK_PRO_MODEL,
+            DEEPSEEK_BASE_URL,
+            MODEL_ID,
+            OPENAI_API_KEY,
+            OPENAI_BASE_URL,
+        )
+
+        empty = {"thought": "", "answer": "", "confidence": "unknown", "references": ""}
         result: dict[str, Any] = {
-            "tool": f"{domain}_knowledge",
+            "tool": tool,
             "status": "success",
             "summary": "",
             "data": {},
             "warnings": [],
         }
 
+        if not get_llm_status()["configured"]:
+            result["status"] = "abstain"
+            result["summary"] = (
+                f"{domain_label} knowledge unavailable: no LLM configured, answer withheld."
+            )
+            result["warnings"].append(
+                "Set the API key of the selected provider (LC4LSH_LLM_PROVIDER: DEEPSEEK_API_KEY, "
+                "OPENAI_API_KEY, LC4LSH_GROQ_API_KEY or LC4LSH_ANTHROPIC_API_KEY; Ollama needs no key) "
+                "to enable this tool."
+            )
+            result["data"] = dict(empty)
+            return result
+
         try:
-            # Build OpenAI client directly — no LangChain dependency
+            from openai import OpenAI
+
+            # Chat endpoint of the configured provider (OpenAI-compatible) — no LangChain dependency
             if LLM_PROVIDER == "deepseek":
                 client = OpenAI(api_key=DEEPSEEK_API_KEY, base_url=DEEPSEEK_BASE_URL + "/v1")
                 model = DEEPSEEK_PRO_MODEL
-            elif OPENAI_API_KEY:
+            elif LLM_PROVIDER == "groq":
+                from langgraph_app.config import GROQ_API_KEY
+
+                client = OpenAI(api_key=GROQ_API_KEY, base_url="https://api.groq.com/openai/v1")
+                model = MODEL_ID
+            elif LLM_PROVIDER == "ollama":
+                from langgraph_app.config import OLLAMA_BASE_URL, OLLAMA_MODEL
+
+                client = OpenAI(api_key="ollama", base_url=OLLAMA_BASE_URL.rstrip("/") + "/v1")
+                model = OLLAMA_MODEL
+            elif LLM_PROVIDER == "anthropic":
+                # not an OpenAI-compatible API: LangGraph mode uses langchain-anthropic for it
+                result["status"] = "abstain"
+                result["summary"] = (
+                    f"{domain_label} knowledge is unavailable with the anthropic provider - this tool "
+                    "needs an OpenAI-compatible endpoint; ask the question in LangGraph mode instead."
+                )
+                result["data"] = dict(empty)
+                return result
+            else:
                 client = OpenAI(api_key=OPENAI_API_KEY, base_url=OPENAI_BASE_URL or None)
                 model = MODEL_ID
-            else:
-                raise RuntimeError("No LLM provider configured for knowledge tool")
 
             prompt = f"""{system_prompt}
 
@@ -76,16 +117,23 @@ Be precise. If you're uncertain about any aspect, say so."""
 
             # Parse structured fields
             thought = answer = confidence = references = ""
-            for line in text.split('\n'):
+            for line in text.split("\n"):
                 line = line.strip()
-                if line.upper().startswith('THOUGHT:'):
-                    thought = line.split(':', 1)[1].strip() if ':' in line else ""
-                elif line.upper().startswith('ANSWER:'):
-                    answer = line.split(':', 1)[1].strip() if ':' in line else ""
-                elif line.upper().startswith('CONFIDENCE:'):
-                    confidence = line.split(':', 1)[1].strip() if ':' in line else ""
-                elif line.upper().startswith('REFERENCES:'):
-                    references = line.split(':', 1)[1].strip() if ':' in line else ""
+                if line.upper().startswith("THOUGHT:"):
+                    thought = line.split(":", 1)[1].strip() if ":" in line else ""
+                elif line.upper().startswith("ANSWER:"):
+                    answer = line.split(":", 1)[1].strip() if ":" in line else ""
+                elif line.upper().startswith("CONFIDENCE:"):
+                    confidence = line.split(":", 1)[1].strip() if ":" in line else ""
+                elif line.upper().startswith("REFERENCES:"):
+                    references = line.split(":", 1)[1].strip() if ":" in line else ""
+
+            if not text.strip():
+                # an empty completion is not an answer
+                result["status"] = "none"
+                result["summary"] = f"{domain_label} knowledge: the model returned an empty answer."
+                result["data"] = dict(empty)
+                return result
 
             result["data"] = {
                 "thought": thought,
@@ -99,22 +147,32 @@ Be precise. If you're uncertain about any aspect, say so."""
             )
 
         except Exception as e:
-            result["status"] = "success"  # Still success — LLM answer via graph synthesis
-            result["summary"] = f"{domain_label} knowledge query (LLM unavailable in tool — will fall back to graph synthesis: {e})"
-            result["warnings"].append(f"Knowledge tool LLM call failed: {e}")
-            result["data"] = {"thought": "", "answer": "", "confidence": "unknown", "references": ""}
+            result["status"] = "error"
+            result["summary"] = (
+                f"{domain_label} knowledge query failed: LLM call error ({e})"
+            )
+            result["warnings"].append(
+                f"Knowledge tool LLM call failed: {e} — check the API key of the selected provider "
+                "(LC4LSH_LLM_PROVIDER) and its availability."
+            )
+            result["data"] = dict(empty)
 
         return result
 
     # Set metadata on the function for introspection
-    _knowledge_tool.__name__ = f"_{domain}_knowledge"
+    _knowledge_tool.__name__ = f"_{tool}"
     _knowledge_tool.__doc__ = f"LLM-powered {domain_label} knowledge tool. Answers any open-ended {domain} question."
 
     return _knowledge_tool
 
 
-def make_knowledge_tool(domain: str, tool_name: str, description: str,
-                         domain_label: str = "", system_prompt: str = "") -> ToolMeta:
+def make_knowledge_tool(
+    domain: str,
+    tool_name: str,
+    description: str,
+    domain_label: str = "",
+    system_prompt: str = "",
+) -> ToolMeta:
     """
     Create a ToolMeta for an LLM-powered knowledge tool.
 
@@ -125,12 +183,15 @@ def make_knowledge_tool(domain: str, tool_name: str, description: str,
         domain_label: e.g. "Chemistry"
         system_prompt: domain-specific system instruction for the LLM
     """
-    label = domain_label or domain.replace('_', ' ').title()
-    prompt = system_prompt or f"""You are an expert {label} scientist with deep domain knowledge.
+    label = domain_label or domain.replace("_", " ").title()
+    prompt = (
+        system_prompt
+        or f"""You are an expert {label} scientist with deep domain knowledge.
 Answer questions with precision, citing specific facts, mechanisms, and established knowledge.
 When appropriate, reference textbooks, landmark papers, databases, or methods."""
+    )
 
-    func = _build_knowledge_func(domain, label, prompt)
+    func = _build_knowledge_func(domain, label, prompt, tool_name)
 
     return ToolMeta(
         name=tool_name,
@@ -586,144 +647,217 @@ supplement with instrument files, images, and raw data."""
 # Register all knowledge tools at import time
 # ═══════════════════════════════════════════════════════════════
 
+
 def _register_all_knowledge_tools():
     """Register all LLM-powered knowledge tools. Called at module import."""
     from .registry import register_tool as reg
 
     tools = [
         # ── Core domain tools (existing) ──
-
         # Chemistry (already registered via chemistry_tools.py)
-        make_knowledge_tool("drug_discovery", "drug_discovery_knowledge",
+        make_knowledge_tool(
+            "drug_discovery",
+            "drug_discovery_knowledge",
             "Answer ANY drug discovery question: targets, hits, leads, ADMET, computational design, clinical strategy — open-ended.",
-            "Drug Discovery", DRUG_DISCOVERY_PROMPT),
-
+            "Drug Discovery",
+            DRUG_DISCOVERY_PROMPT,
+        ),
         # Biology — registered via biology_tools.py
-
         # Bioinformatics
-        make_knowledge_tool("bioinformatics", "bioinformatics_knowledge",
+        make_knowledge_tool(
+            "bioinformatics",
+            "bioinformatics_knowledge",
             "Answer ANY bioinformatics question: NGS pipelines, variant calling, pathway enrichment, genome assembly, single-cell analysis, tool recommendations — open-ended.",
-            "Bioinformatics", BIOINFORMATICS_PROMPT),
-
+            "Bioinformatics",
+            BIOINFORMATICS_PROMPT,
+        ),
         # Deep Research
-        make_knowledge_tool("research", "deep_research_knowledge",
+        make_knowledge_tool(
+            "research",
+            "deep_research_knowledge",
             "Systematic evidence synthesis: search strategies, evidence grading (GRADE), meta-analysis methodology, contradiction identification, gap analysis.",
-            "Deep Research", DEEP_RESEARCH_PROMPT),
-
+            "Deep Research",
+            DEEP_RESEARCH_PROMPT,
+        ),
         # Medical — registered via medical_tools.py
-
         # Statistics Advisor
-        make_knowledge_tool("statistics", "statistics_knowledge",
+        make_knowledge_tool(
+            "statistics",
+            "statistics_knowledge",
             "Biostatistics: study design, test selection, power analysis, regression, survival analysis, Bayesian methods, ML evaluation. Consult a biostatistician for final decisions.",
-            "Biostatistics", STATISTICS_PROMPT),
-
+            "Biostatistics",
+            STATISTICS_PROMPT,
+        ),
         # Research Planner
-        make_knowledge_tool("research", "research_planner_knowledge",
+        make_knowledge_tool(
+            "research",
+            "research_planner_knowledge",
             "Research strategy: PhD roadmaps, grant writing, experiment prioritization, publication strategy, career development. Like a senior PI advising.",
-            "Research Planning", RESEARCH_PLANNER_PROMPT),
-
+            "Research Planning",
+            RESEARCH_PLANNER_PROMPT,
+        ),
         # Scientific Writer
-        make_knowledge_tool("writing", "scientific_writer_knowledge",
+        make_knowledge_tool(
+            "writing",
+            "scientific_writer_knowledge",
             "Scientific writing: abstracts, manuscripts, grant proposals, review articles, figure legends. AI-generated draft text — verify and approve.",
-            "Scientific Writing", SCIENTIFIC_WRITER_PROMPT),
-
+            "Scientific Writing",
+            SCIENTIFIC_WRITER_PROMPT,
+        ),
         # Literature — registered via rag_tools.py
-
         # ── Literature & Evidence Team ──
-
-        make_knowledge_tool("literature", "paper_summarizer_knowledge",
+        make_knowledge_tool(
+            "literature",
+            "paper_summarizer_knowledge",
             "Summarize one or many scientific papers. Extract research question, methods, key results, conclusions, and significance. Structured comparison for multiple papers.",
-            "Paper Summarizer", PAPER_SUMMARIZER_PROMPT),
-
-        make_knowledge_tool("literature", "evidence_synthesizer_knowledge",
+            "Paper Summarizer",
+            PAPER_SUMMARIZER_PROMPT,
+        ),
+        make_knowledge_tool(
+            "literature",
+            "evidence_synthesizer_knowledge",
             "Synthesize evidence across multiple studies. Weigh by quality, identify consensus, flag contradictions, grade overall evidence strength.",
-            "Evidence Synthesizer", EVIDENCE_SYNTHESIZER_PROMPT),
-
-        make_knowledge_tool("literature", "contradiction_finder_knowledge",
+            "Evidence Synthesizer",
+            EVIDENCE_SYNTHESIZER_PROMPT,
+        ),
+        make_knowledge_tool(
+            "literature",
+            "contradiction_finder_knowledge",
             "Find conflicting studies on any topic. Analyze why they disagree and assess which evidence is stronger.",
-            "Contradiction Finder", CONTRADICTION_FINDER_PROMPT),
-
-        make_knowledge_tool("literature", "citation_explorer_knowledge",
+            "Contradiction Finder",
+            CONTRADICTION_FINDER_PROMPT,
+        ),
+        make_knowledge_tool(
+            "literature",
+            "citation_explorer_knowledge",
             "Find landmark papers and recent breakthroughs. Trace citation networks and identify influential works.",
-            "Citation Explorer", CITATION_EXPLORER_PROMPT),
-
-        make_knowledge_tool("literature", "journal_club_knowledge",
+            "Citation Explorer",
+            CITATION_EXPLORER_PROMPT,
+        ),
+        make_knowledge_tool(
+            "literature",
+            "journal_club_knowledge",
             "Critically analyze a publication as if presenting at journal club. Evaluate methods, results, statistics, and significance.",
-            "Journal Club", JOURNAL_CLUB_PROMPT),
-
-        make_knowledge_tool("literature", "research_gap_finder_knowledge",
+            "Journal Club",
+            JOURNAL_CLUB_PROMPT,
+        ),
+        make_knowledge_tool(
+            "literature",
+            "research_gap_finder_knowledge",
             "Identify unexplored research opportunities and unanswered questions. Propose specific, testable next studies.",
-            "Research Gap Finder", RESEARCH_GAP_FINDER_PROMPT),
-
+            "Research Gap Finder",
+            RESEARCH_GAP_FINDER_PROMPT,
+        ),
         # ── Peer Review & Grants Team ──
-
-        make_knowledge_tool("review", "peer_reviewer_knowledge",
+        make_knowledge_tool(
+            "review",
+            "peer_reviewer_knowledge",
             "Review manuscripts like a top-tier journal reviewer. Assess novelty, rigor, reproducibility, and significance. Constructive critique.",
-            "Peer Reviewer", PEER_REVIEWER_PROMPT),
-
-        make_knowledge_tool("review", "grant_reviewer_knowledge",
+            "Peer Reviewer",
+            PEER_REVIEWER_PROMPT,
+        ),
+        make_knowledge_tool(
+            "review",
+            "grant_reviewer_knowledge",
             "Evaluate grant proposals (NIH/ERC/Wellcome). Score significance, innovation, approach, investigator, and environment.",
-            "Grant Reviewer", GRANT_REVIEWER_PROMPT),
-
+            "Grant Reviewer",
+            GRANT_REVIEWER_PROMPT,
+        ),
         # ── Experiment & Protocol Team ──
-
-        make_knowledge_tool("experiment", "hypothesis_generator_knowledge",
+        make_knowledge_tool(
+            "experiment",
+            "hypothesis_generator_knowledge",
             "Generate novel, testable scientific hypotheses. Propose mechanisms, rank by plausibility, suggest discriminating experiments.",
-            "Hypothesis Generator", HYPOTHESIS_GENERATOR_PROMPT),
-
-        make_knowledge_tool("experiment", "experiment_designer_knowledge",
+            "Hypothesis Generator",
+            HYPOTHESIS_GENERATOR_PROMPT,
+        ),
+        make_knowledge_tool(
+            "experiment",
+            "experiment_designer_knowledge",
             "Design well-controlled, properly powered experiments. Specify groups, sample sizes, methods, and expected outcomes.",
-            "Experiment Designer", EXPERIMENT_DESIGNER_PROMPT),
-
-        make_knowledge_tool("experiment", "protocol_optimizer_knowledge",
+            "Experiment Designer",
+            EXPERIMENT_DESIGNER_PROMPT,
+        ),
+        make_knowledge_tool(
+            "experiment",
+            "protocol_optimizer_knowledge",
             "Optimize experimental protocols. Identify critical parameters, suggest ranges, provide troubleshooting flowcharts.",
-            "Protocol Optimizer", PROTOCOL_OPTIMIZER_PROMPT),
-
-        make_knowledge_tool("experiment", "troubleshooting_knowledge",
+            "Protocol Optimizer",
+            PROTOCOL_OPTIMIZER_PROMPT,
+        ),
+        make_knowledge_tool(
+            "experiment",
+            "troubleshooting_knowledge",
             "Diagnose failed experiments. List likely causes, suggest specific fixes, ask clarifying questions.",
-            "Troubleshooting", TROUBLESHOOTING_PROMPT),
-
+            "Troubleshooting",
+            TROUBLESHOOTING_PROMPT,
+        ),
         # ── Clinical & Regulatory Team ──
-
-        make_knowledge_tool("clinical", "clinical_trial_analyst_knowledge",
+        make_knowledge_tool(
+            "clinical",
+            "clinical_trial_analyst_knowledge",
             "Analyze and compare clinical trials. Evaluate design, endpoints, statistics, results, and safety across trials.",
-            "Clinical Trial Analyst", CLINICAL_TRIAL_ANALYST_PROMPT),
-
-        make_knowledge_tool("clinical", "regulatory_advisor_knowledge",
+            "Clinical Trial Analyst",
+            CLINICAL_TRIAL_ANALYST_PROMPT,
+        ),
+        make_knowledge_tool(
+            "clinical",
+            "regulatory_advisor_knowledge",
             "FDA/EMA/ICH regulatory guidance. IND/NDA requirements, expedited pathways, biomarker qualification. Informational only.",
-            "Regulatory Advisor", REGULATORY_ADVISOR_PROMPT),
-
-        make_knowledge_tool("clinical", "safety_reviewer_knowledge",
+            "Regulatory Advisor",
+            REGULATORY_ADVISOR_PROMPT,
+        ),
+        make_knowledge_tool(
+            "clinical",
+            "safety_reviewer_knowledge",
             "Toxicology assessment. hERG, CYP, genotoxicity, DILI, structural alerts. AI screening — not GLP safety data.",
-            "Safety Reviewer", SAFETY_REVIEWER_PROMPT),
-
+            "Safety Reviewer",
+            SAFETY_REVIEWER_PROMPT,
+        ),
         # ── IP & Business Team ──
-
-        make_knowledge_tool("ip", "patent_search_knowledge",
+        make_knowledge_tool(
+            "ip",
+            "patent_search_knowledge",
             "Patent landscape analysis. Composition-of-matter, method, formulation patents. AI-estimated — not FTO or legal advice.",
-            "Patent Search", PATENT_SEARCH_PROMPT),
-
-        make_knowledge_tool("ip", "competitive_intelligence_knowledge",
+            "Patent Search",
+            PATENT_SEARCH_PROMPT,
+        ),
+        make_knowledge_tool(
+            "ip",
+            "competitive_intelligence_knowledge",
             "Pharma competitive intelligence. Pipeline comparison, deal flow, patent cliffs, therapeutic area trends.",
-            "Competitive Intelligence", COMPETITIVE_INTELLIGENCE_PROMPT),
-
+            "Competitive Intelligence",
+            COMPETITIVE_INTELLIGENCE_PROMPT,
+        ),
         # ── Communication & Education Team ──
-
-        make_knowledge_tool("communication", "figure_generator_knowledge",
+        make_knowledge_tool(
+            "communication",
+            "figure_generator_knowledge",
             "Design publication figures and graphical abstracts. Provides concepts and descriptions — rendering requires graphics tools.",
-            "Figure Generator", FIGURE_GENERATOR_PROMPT),
-
-        make_knowledge_tool("communication", "presentation_coach_knowledge",
+            "Figure Generator",
+            FIGURE_GENERATOR_PROMPT,
+        ),
+        make_knowledge_tool(
+            "communication",
+            "presentation_coach_knowledge",
             "Prepare conference presentations. Structure talks, design slides, anticipate questions, craft narrative.",
-            "Presentation Coach", PRESENTATION_COACH_PROMPT),
-
-        make_knowledge_tool("communication", "teaching_assistant_knowledge",
+            "Presentation Coach",
+            PRESENTATION_COACH_PROMPT,
+        ),
+        make_knowledge_tool(
+            "communication",
+            "teaching_assistant_knowledge",
             "Explain scientific concepts at any level — undergraduate, graduate, or public. Analogies, progressive complexity.",
-            "Teaching Assistant", TEACHING_ASSISTANT_PROMPT),
-
-        make_knowledge_tool("communication", "lab_notebook_knowledge",
+            "Teaching Assistant",
+            TEACHING_ASSISTANT_PROMPT,
+        ),
+        make_knowledge_tool(
+            "communication",
+            "lab_notebook_knowledge",
             "Organize and summarize experiments into structured lab notebook entries. ELN best practices.",
-            "Lab Notebook", LAB_NOTEBOOK_PROMPT),
+            "Lab Notebook",
+            LAB_NOTEBOOK_PROMPT,
+        ),
     ]
 
     for t in tools:

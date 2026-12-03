@@ -48,10 +48,12 @@ def _run_literature_review_agent(
     if llm and chunks:
         try:
             # Build a synthesis prompt
-            excerpts = "\n---\n".join([
-                f"[{c.get('citation', '?')}] (score: {c.get('score', '?')})\n{c.get('excerpt', '')}"
-                for c in chunks[:5]  # Top 5 for LLM context window
-            ])
+            excerpts = "\n---\n".join(
+                [
+                    f"[{c.get('citation', '?')}] (score: {c.get('score', '?')})\n{c.get('excerpt', '')}"
+                    for c in chunks[:5]  # Top 5 for LLM context window
+                ]
+            )
 
             prompt = f"""You are a scientific literature review assistant. 
 
@@ -73,22 +75,29 @@ LIMITATIONS: <limitations>
 IMPORTANT: Only cite sources that actually appear above. If evidence is insufficient, state that clearly. Never invent citations."""
 
             from langchain_core.messages import HumanMessage
+
             response = llm.invoke([HumanMessage(content=prompt)])
-            response_text = response.content if hasattr(response, 'content') else str(response)
+            response_text = (
+                response.content if hasattr(response, "content") else str(response)
+            )
 
             # Parse the structured response
             synthesis = ""
             gaps = []
             limitations = ""
 
-            for line in response_text.split('\n'):
+            for line in response_text.split("\n"):
                 line = line.strip()
-                if line.startswith('SYNTHESIS:'):
-                    synthesis = line.replace('SYNTHESIS:', '').strip()
-                elif line.startswith('GAPS:'):
-                    gaps = [g.strip() for g in line.replace('GAPS:', '').strip().split('|') if g.strip()]
-                elif line.startswith('LIMITATIONS:'):
-                    limitations = line.replace('LIMITATIONS:', '').strip()
+                if line.startswith("SYNTHESIS:"):
+                    synthesis = line.replace("SYNTHESIS:", "").strip()
+                elif line.startswith("GAPS:"):
+                    gaps = [
+                        g.strip()
+                        for g in line.replace("GAPS:", "").strip().split("|")
+                        if g.strip()
+                    ]
+                elif line.startswith("LIMITATIONS:"):
+                    limitations = line.replace("LIMITATIONS:", "").strip()
 
             output["evidence_summary"] = synthesis
             output["gaps"] = gaps
@@ -96,20 +105,34 @@ IMPORTANT: Only cite sources that actually appear above. If evidence is insuffic
                 output["warnings"].append(limitations)
 
         except Exception as e:
-            output["warnings"].append(f"LLM synthesis failed: {str(e)}. Returning raw evidence only.")
+            output["warnings"].append(
+                f"LLM synthesis failed: {str(e)}. Returning raw evidence only."
+            )
             # Fallback: build a simple summary from chunks
             if chunks:
-                citations = [c.get('citation', '?') for c in chunks]
-                output["evidence_summary"] = f"Retrieved {len(chunks)} evidence chunks from documents: {', '.join(set(c.get('document', '?') for c in chunks))}"
-                output["gaps"] = ["Insufficient evidence for full synthesis — manual review recommended."]
+                citations = [c.get("citation", "?") for c in chunks]
+                output["evidence_summary"] = (
+                    f"Retrieved {len(chunks)} evidence chunks from documents: {', '.join(set(c.get('document', '?') for c in chunks))}"
+                )
+                output["gaps"] = [
+                    "Insufficient evidence for full synthesis — manual review recommended."
+                ]
     elif chunks and not llm:
         # No LLM available — raw evidence summary
-        citations = list(dict.fromkeys(c.get('citation', '?') for c in chunks))  # unique, preserve order
-        output["evidence_summary"] = f"Retrieved {len(chunks)} evidence chunks from {len(set(c.get('document', '?') for c in chunks))} document(s). Citations: {', '.join(citations[:5])}"
-        output["gaps"] = ["LLM not available for synthesis. Review raw evidence manually."]
+        citations = list(
+            dict.fromkeys(c.get("citation", "?") for c in chunks)
+        )  # unique, preserve order
+        output["evidence_summary"] = (
+            f"Retrieved {len(chunks)} evidence chunks from {len(set(c.get('document', '?') for c in chunks))} document(s). Citations: {', '.join(citations[:5])}"
+        )
+        output["gaps"] = [
+            "LLM not available for synthesis. Review raw evidence manually."
+        ]
     elif not chunks:
         output["evidence_summary"] = "No local evidence found."
-        output["gaps"] = ["No relevant literature found in local corpus. Consider uploading relevant papers."]
+        output["gaps"] = [
+            "No relevant literature found in local corpus. Consider uploading relevant papers."
+        ]
 
     output["tool_results"] = tool_results
     output["summary"] = f"Literature review: {len(chunks)} evidence chunks retrieved"
@@ -126,11 +149,13 @@ IMPORTANT: Only cite sources that actually appear above. If evidence is insuffic
     return output
 
 
-register_agent(AgentMeta(
-    name="literature_review",
-    description="Deep scientific literature review assistant — retrieves evidence from local corpus, synthesizes findings, identifies knowledge gaps and methodological concerns. Requires LLM for synthesis.",
-    domain="literature",
-    tool_names=["hybrid_retrieval", "corpus_ingest", "literature_knowledge"],
-    requires_llm=True,
-    run_func=_run_literature_review_agent,
-))
+register_agent(
+    AgentMeta(
+        name="literature_review",
+        description="Deep scientific literature review assistant — retrieves evidence from local corpus, synthesizes findings, identifies knowledge gaps and methodological concerns. Requires LLM for synthesis.",
+        domain="literature",
+        tool_names=["hybrid_retrieval", "corpus_ingest", "literature_knowledge"],
+        requires_llm=True,
+        run_func=_run_literature_review_agent,
+    )
+)

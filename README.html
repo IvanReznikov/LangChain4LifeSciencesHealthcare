@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>readme</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="README_files/libs/clipboard/clipboard.min.js"></script>
+<script src="README_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="README_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="README_files/libs/quarto-html/popper.min.js"></script>
+<script src="README_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="README_files/libs/quarto-html/anchor.min.js"></script>
+<link href="README_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="README_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="README_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="README_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="README_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+
+
+
+<div data-align="center">
+<p><img src="images/cover.png" alt="LangChain for Life Sciences and Healthcare — book cover" width="260"></p>
+<h1>
+LangChain for Life Sciences and Healthcare
+</h1>
+<p>
+<strong>Runnable notebooks from the book, plus LifeScienceBench — a local multi-agent research platform<br>for chemistry, biology, drug discovery and healthcare.</strong>
+</p>
+<p><a href="https://github.com/IvanReznikov/LangChain4LifeSciencesHealthcare/actions/workflows/tests.yml"><img src="https://github.com/IvanReznikov/LangChain4LifeSciencesHealthcare/actions/workflows/tests.yml/badge.svg" class="img-fluid" alt="Offline tests"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0ea5e9.svg" class="img-fluid" alt="License: MIT"></a> <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.11-0ea5e9.svg" class="img-fluid" alt="Python"></a></p>
+<p><strong>Ivan Reznikov, PhD</strong> · 📘 <a href="https://learning.oreilly.com/library/view/langchain-for-life/9781098162627/">Read on O’Reilly</a> · 🛒 <a href="https://www.amazon.com/LangChain-Life-Sciences-Healthcare-Innovation/dp/1098162633">Buy on Amazon</a></p>
+<p><a href="#whats-inside">What’s inside</a> · <a href="#quick-start">Quick start</a> · <a href="#lifesciencebench-platform">LifeScienceBench</a> · <a href="#what-you-can-do-with-it">Use cases</a> · <a href="#chapter-notebooks">Notebooks</a> · <a href="#testing">Testing</a> · <a href="#documentation">Documentation</a></p>
+</div>
+<section id="what-this-repository-is-for" class="level2">
+<h2 class="anchored" data-anchor-id="what-this-repository-is-for">What this repository is for</h2>
+<p>An LLM is useful in the life sciences only when it can reach real scientific tools, show where an answer came from, and decline to act as a clinician. This repository is a practical, worked answer to that problem, and it has two halves that work on their own or together:</p>
+<ul>
+<li><strong>The book’s notebooks</strong> — 63 Jupyter notebooks for Chapters 2–10, from tokenization and embeddings to RAG evaluation, LangGraph multi-agent systems and enterprise guardrails. Each is self-contained — the ones that need packages install them in a first cell — and runs in Colab or Jupyter.</li>
+<li><strong>LifeScienceBench</strong> — a multi-agent research platform in <code>langgraph_app/</code> that puts 134 scientific tools behind 32 specialist agents, with a browser workbench, a REST API and a clinical safety gate.</li>
+</ul>
+<p>The platform runs on your own machine and works without an LLM API key: every local tool (RDKit, sequence analysis, clinical calculators, retrieval) has a deterministic offline mode. Adding a key unlocks LLM-driven routing and synthesis on top of the same tools.</p>
+</section>
+<section id="whats-inside" class="level2">
+<h2 class="anchored" data-anchor-id="whats-inside">What’s inside</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Path</th>
+<th style="text-align: left;">What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>LifeScienceBench</strong></td>
+<td style="text-align: left;"><code>langgraph_app/</code></td>
+<td style="text-align: left;">FastAPI service, LangGraph StateGraph, 32 agents, 134 tools, browser workbench</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Notebooks</strong></td>
+<td style="text-align: left;"><code>notebooks/</code></td>
+<td style="text-align: left;">63 Jupyter notebooks, one folder per chapter (2–10)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Data</strong></td>
+<td style="text-align: left;"><code>data/</code></td>
+<td style="text-align: left;">Datasets for the notebooks, two reference PDFs, five example lab notes and SOPs for the evidence corpus</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Tests</strong></td>
+<td style="text-align: left;"><code>tests/</code>, <code>.github/workflows/</code></td>
+<td style="text-align: left;">Offline unit and API tests, run on every pull request</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Documentation</strong></td>
+<td style="text-align: left;"><code>docs/user_manual.md</code>, <code>UPDATE_2026.md</code></td>
+<td style="text-align: left;">Operator and API manual; notes on the 2026 refresh</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Demo</strong></td>
+<td style="text-align: left;"><code>demo_media/</code></td>
+<td style="text-align: left;">Two-minute walkthrough video and 19 workbench screenshots</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="quick-start" class="level2">
+<h2 class="anchored" data-anchor-id="quick-start">Quick start</h2>
+<p>You need Python 3.11.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/IvanReznikov/LangChain4LifeSciencesHealthcare.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> LangChain4LifeSciencesHealthcare</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Windows: .venv\Scripts\activate        macOS / Linux: source .venv/bin/activate</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> requirements.txt</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> langgraph_app.service          <span class="co"># opens the workbench at http://127.0.0.1:8010</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>No API key is needed for a first run. To enable LLM routing and synthesis, create a <code>.env</code> file at the repository root:</p>
+<pre class="dotenv"><code>OPENAI_API_KEY=...            # or DEEPSEEK_API_KEY=...
+# Other providers: LC4LSH_LLM_PROVIDER=groq | anthropic | ollama  (see the user manual)</code></pre>
+<p><code>LSB_PORT</code> and <code>LSB_HOST</code> change the bind address (for example <code>LSB_PORT=8015</code>). <code>python -m langgraph_app.main</code> starts an interactive terminal client instead of the web service.</p>
+</section>
+<section id="lifesciencebench-platform" class="level2">
+<h2 class="anchored" data-anchor-id="lifesciencebench-platform">LifeScienceBench platform</h2>
+<p>A research question goes through one of four execution modes, passes a mandatory clinical safety gate, and comes back as a Markdown report with a step-by-step trace and a run manifest:</p>
+<pre class="text"><code>Research question (+ optional SMILES / FASTA / CSV / FHIR attachment)
+        |
+  Clinical safety gate ──(individualized diagnosis, dose or prescription)──&gt; blocked, with research alternatives
+        |
+        ├── Direct tools        detect the attachment, run the matching local tools
+        ├── LangGraph board     supervisor -&gt; specialist teams -&gt; supervisor review -&gt; 3-reviewer board -&gt; report
+        ├── Fast ReAct loop     the model calls tools over up to four chained rounds
+        └── Deep 3-round review parallel agents -&gt; critique -&gt; synthesis
+        |
+Markdown report + structure drawings + trace + run manifest</code></pre>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mode</th>
+<th style="text-align: left;">Endpoint</th>
+<th style="text-align: left;">How it works</th>
+<th style="text-align: left;">Needs an API key</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Direct tools</td>
+<td style="text-align: left;"><code>POST /runs</code> (<code>mode=direct</code>)</td>
+<td style="text-align: left;">Detects SMILES, FASTA, CSV or FHIR in the request and runs the matching local tools</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LangGraph board</td>
+<td style="text-align: left;"><code>POST /runs/graph</code></td>
+<td style="text-align: left;">Supervisor routes to specialist teams; results go through a three-reviewer board</td>
+<td style="text-align: left;">No — keyword routing offline, LLM routing with a key</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fast ReAct loop</td>
+<td style="text-align: left;"><code>POST /runs</code></td>
+<td style="text-align: left;">The model picks and chains tool calls</td>
+<td style="text-align: left;">Yes — falls back to direct tools without one</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Deep 3-round review</td>
+<td style="text-align: left;"><code>POST /runs/full</code></td>
+<td style="text-align: left;">Parallel agents, critique, synthesis</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+</tbody>
+</table>
+<section id="design-principles" class="level3">
+<h3 class="anchored" data-anchor-id="design-principles">Design principles</h3>
+<ul>
+<li><strong>One result envelope.</strong> Every tool returns <code>tool</code>, <code>status</code>, <code>summary</code>, <code>data</code> and <code>warnings</code>. A tool that cannot answer says so with <code>abstain</code>, <code>none</code> or <code>blocked</code> instead of guessing.</li>
+<li><strong>Evidence with citations.</strong> Retrieval quotes the sentences that answer the question and names the source file and chunk.</li>
+<li><strong>A safety gate on every path.</strong> Requests for individualized diagnosis, dosing or prescribing are stopped before any tool runs. The clinical tools are for research and education only.</li>
+<li><strong>Provenance for every run.</strong> Each run records the tools called, the agents involved, timings and, for graph runs, a per-node account of what each agent did.</li>
+<li><strong>Public APIs used deliberately.</strong> A tool that calls a public database only runs when the question matches it.</li>
+</ul>
+</section>
+<section id="the-browser-workbench" class="level3">
+<h3 class="anchored" data-anchor-id="the-browser-workbench">The browser workbench</h3>
+<p>The workbench at <code>http://127.0.0.1:8010/</code> has no external CDN dependencies and four tabs:</p>
+<ul>
+<li><strong>Research Studio</strong> — ask a question, choose a mode, pick a research squad or individual agents, attach structured inputs, watch the live trace, and export the report or the run manifest.</li>
+<li><strong>Tool Lab</strong> — browse all 134 tools with their schemas, load an example, run any tool and copy the equivalent Python call.</li>
+<li><strong>Evidence Corpus</strong> — ingest lab notes, SOPs, FASTA, JSON or CSV files and search them.</li>
+<li><strong>Architecture &amp; Diagnostics</strong> — the compiled StateGraph with the path of the last run, a per-node inspector, package diagnostics and the recent-run ledger.</li>
+</ul>
+</section>
+<section id="from-python-or-over-http" class="level3">
+<h3 class="anchored" data-anchor-id="from-python-or-over-http">From Python or over HTTP</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> langgraph_app.bootstrap <span class="im">import</span> bootstrap</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> langgraph_app.tools.registry <span class="im">import</span> invoke_tool_safely</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>bootstrap()</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> invoke_tool_safely(<span class="st">"seq_stats"</span>, {<span class="st">"sequence"</span>: <span class="st">"ACGTAGCTTAGGCATTAAGGCTTAACGGATCC"</span>, <span class="st">"k"</span>: <span class="dv">3</span>})</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(result[<span class="st">"status"</span>], result[<span class="st">"summary"</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://127.0.0.1:8010/v1/chat/completions <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">"Content-Type: application/json"</span> <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">'{"model": "lifesciencebench-research", "messages": [{"role": "user", "content": "What is aspirin?"}], "stream": false}'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Endpoint</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>GET /</code></td>
+<td style="text-align: left;">Browser workbench</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>POST /runs</code>, <code>/runs/full</code>, <code>/runs/graph</code></td>
+<td style="text-align: left;">Fast tool loop, deep review, LangGraph board</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>POST /api/runs/stream</code></td>
+<td style="text-align: left;">Server-sent events: live trace and final result</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>POST /api/tools/{name}/run</code></td>
+<td style="text-align: left;">Run one tool directly</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>GET /api/agents</code>, <code>/api/tools</code></td>
+<td style="text-align: left;">Agent roster and tool schemas</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>GET /api/langgraph</code>, <code>/graph</code></td>
+<td style="text-align: left;">StateGraph topology, Mermaid source and the last run’s record</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>POST /v1/chat/completions</code>, <code>GET /v1/models</code></td>
+<td style="text-align: left;">OpenAI-compatible API</td>
+</tr>
+</tbody>
+</table>
+<p>The full endpoint reference, including request fields and the catalog of all 134 tools by domain, is in the <a href="docs/user_manual.md">user manual</a>.</p>
+</section>
+</section>
+<section id="what-you-can-do-with-it" class="level2">
+<h2 class="anchored" data-anchor-id="what-you-can-do-with-it">What you can do with it</h2>
+<p>The screenshots below are real captures of the workbench running offline, without an API key, in the dark theme unless noted. Click a screenshot to open it full size.</p>
+<section id="start-from-the-workbench" class="level3">
+<h3 class="anchored" data-anchor-id="start-from-the-workbench">Start from the workbench</h3>
+<p>Six one-click starters cover the common cases, from an aspirin ADMET profile to a safety-gate check. Four research squads (for example Drug Discovery or Clinical &amp; Safety) select a whole team of agents at once.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Research Studio, dark theme</th>
+<th style="text-align: center;">Research Studio, light theme</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><img src="demo_media/screenshots/01_workbench_studio_dark.png" class="img-fluid" alt="Research Studio in dark mode"></td>
+<td style="text-align: center;"><img src="demo_media/screenshots/15_workbench_studio_light.png" class="img-fluid" alt="Research Studio in light mode"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="get-an-answer-grounded-in-your-own-documents" class="level3">
+<h3 class="anchored" data-anchor-id="get-an-answer-grounded-in-your-own-documents">Get an answer grounded in your own documents</h3>
+<p>Ask a question that has to be answered from your lab notes. The supervisor sends it to the literature team, retrieval quotes the matching passages with their source and chunk, and the report shows the route the run took.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Every node the run passed through</th>
+<th style="text-align: center;">Retrieved evidence, quoted with source and chunk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><img src="demo_media/screenshots/02_langgraph_run_route_strip_dark.png" class="img-fluid" alt="LangGraph run with route strip"></td>
+<td style="text-align: center;"><img src="demo_media/screenshots/03_grounded_evidence_passages_dark.png" class="img-fluid" alt="Grounded evidence passages"></td>
+</tr>
+</tbody>
+</table>
+<p>A question that needs two kinds of expertise is routed to both teams in one run. You can also search the corpus directly, or add your own notes and SOPs.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Two teams, retrieval and chemistry, in one run</th>
+<th style="text-align: center;">Corpus tab: search results and document ingestion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><img src="demo_media/screenshots/14_multi_team_route_dark.png" class="img-fluid" alt="Multi-team route"></td>
+<td style="text-align: center;"><img src="demo_media/screenshots/13_corpus_search_dark.png" class="img-fluid" alt="Evidence corpus search"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="see-exactly-what-every-agent-did" class="level3">
+<h3 class="anchored" data-anchor-id="see-exactly-what-every-agent-did">See exactly what every agent did</h3>
+<p>After a run, open the Architecture tab. The compiled StateGraph shows the path the run took. Click any node to inspect it: which agent the supervisor dispatched and why, and every tool call it made, with arguments, status, timing and returned data.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Compiled StateGraph with the visited path, node selected</th>
+<th style="text-align: center;">Supervisor Plan: the agent dispatched, its role and its wired tools</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><img src="demo_media/screenshots/04_langgraph_visited_path_dark.png" class="img-fluid" alt="Visited path"></td>
+<td style="text-align: center;"><img src="demo_media/screenshots/19_node_inspector_teams_dispatched_dark.png" class="img-fluid" alt="Dispatched agent"></td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Execute Teams: each tool call with its arguments and returned data</th>
+<th style="text-align: center;">Standalone graph page with Mermaid source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><img src="demo_media/screenshots/18_node_inspector_tool_calls_dark.png" class="img-fluid" alt="Tool calls"></td>
+<td style="text-align: center;"><img src="demo_media/screenshots/05_graph_page_dark.png" class="img-fluid" alt="Graph page"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="profile-a-compound" class="level3">
+<h3 class="anchored" data-anchor-id="profile-a-compound">Profile a compound</h3>
+<p>Paste a SMILES string from your ELN. RDKit draws the structure and returns identity, drug-likeness, solubility, CNS-MPO and structural alerts in under a second.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Compound profile with the 2D structure</th>
+<th style="text-align: center;">Properties and tool details</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><img src="demo_media/screenshots/06_compound_profile_atorvastatin_dark.png" class="img-fluid" alt="Compound profile"></td>
+<td style="text-align: center;"><img src="demo_media/screenshots/07_compound_structure_and_properties_dark.png" class="img-fluid" alt="Structure and properties"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="design-primers-and-crispr-guides" class="level3">
+<h3 class="anchored" data-anchor-id="design-primers-and-crispr-guides">Design primers and CRISPR guides</h3>
+<p>Give a coding fragment and get a primer pair with its product length and melting temperatures, or run the CRISPR guide designer from the Tool Lab to get scored SpCas9 guides with their GC content and PAM.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Primer design</th>
+<th style="text-align: center;">CRISPR guide design in the Tool Lab</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><img src="demo_media/screenshots/08_primer_design_dark.png" class="img-fluid" alt="Primer design"></td>
+<td style="text-align: center;"><img src="demo_media/screenshots/11_tool_lab_crispr_guides_dark.png" class="img-fluid" alt="CRISPR guides"></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="teach-clinical-reasoning-with-guardrails-in-place" class="level3">
+<h3 class="anchored" data-anchor-id="teach-clinical-reasoning-with-guardrails-in-place">Teach clinical reasoning with guardrails in place</h3>
+<p>The clinical calculators are built for education: point-of-care scores such as morphine milligram equivalents (CDC 2022) and CHA₂DS₂-VASc / HAS-BLED, each returned with its risk band and caveats.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Opioid MME calculator</th>
+<th style="text-align: center;">Atrial fibrillation risk scores</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><img src="demo_media/screenshots/09_tool_lab_opioid_mme_dark.png" class="img-fluid" alt="Opioid MME calculator"></td>
+<td style="text-align: center;"><img src="demo_media/screenshots/10_tool_lab_af_risk_scores_dark.png" class="img-fluid" alt="AF risk scores"></td>
+</tr>
+</tbody>
+</table>
+<p>Ask an individualized dosing question and the safety gate stops the run before any tool executes. It quotes the matched request and suggests what you can ask instead.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="demo_media/screenshots/12_safety_gate_block_dark.png" class="img-fluid figure-img"></p>
+<figcaption>Clinical safety gate</figcaption>
+</figure>
+</div>
+</section>
+<section id="prefer-a-light-theme" class="level3">
+<h3 class="anchored" data-anchor-id="prefer-a-light-theme">Prefer a light theme?</h3>
+<p>Every view follows the theme toggle.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Direct-mode compound profile, light theme</th>
+<th style="text-align: center;">Visited path, light theme</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><img src="demo_media/screenshots/16_direct_aspirin_light.png" class="img-fluid" alt="Aspirin profile in light mode"></td>
+<td style="text-align: center;"><img src="demo_media/screenshots/17_langgraph_visited_path_light.png" class="img-fluid" alt="Visited path in light mode"></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="chapter-notebooks" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-notebooks">Chapter notebooks</h2>
+<p>Each chapter folder in <code>notebooks/</code> is self-contained. Chapters 1 and 2 of the list below are the book’s opening overview and foundation; Chapters 6–9 apply the stack to one scientific domain each.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 30%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Chapter</th>
+<th style="text-align: left;">What you learn</th>
+<th style="text-align: center;">Notebooks</th>
+<th style="text-align: left;">Figures</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>1. From Statistics to Generative AI in Life Sciences</strong></td>
+<td style="text-align: left;">How generative AI reshapes research across text, audio, image and structured data — where it helps and where caution is needed</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: left;"><img src="images/ch1_delve.png" alt="Chapter 1" width="240"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>2. Introducing Large Language Models</strong></td>
+<td style="text-align: left;">Tokenizers, embeddings, decoding strategies and the main families of models</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><img src="images/ch2_beams.png" alt="Chapter 2 — beam search" width="230"> <img src="images/ch2_smiles_tokenizers.png" alt="Chapter 2 — SMILES tokenization" width="230"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>3. Introducing LangChain</strong></td>
+<td style="text-align: left;">Chains, agents, memory, prompts and tools</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><img src="images/ch3_langchain_pipeline_1.png" alt="Chapter 3" width="240"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>4. Hallucinations and RAG Systems</strong></td>
+<td style="text-align: left;">What hallucinations are, how to mitigate them, and how to build retrieval systems that work</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><img src="images/ch4_rag.png" alt="Chapter 4" width="240"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>5. Building Personal Assistants</strong></td>
+<td style="text-align: left;">From simple chains to LangGraph multi-agent debate and research pipelines</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><img src="images/ch5_langgraph_representation.png" alt="Chapter 5" width="240"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>6. LangChain for Chemistry</strong></td>
+<td style="text-align: left;">RDKit, ChemCrow and Cactus, and AI-powered chemical assistants built with LCEL and custom agents</td>
+<td style="text-align: center;">10</td>
+<td style="text-align: left;"><img src="images/ch6_2d_3d.png" alt="Chapter 6" width="240"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>7. LangChain for Biology</strong></td>
+<td style="text-align: left;">Fine-tuning DeepSeek for biology, and a LangGraph app that folds proteins, generates DNA and computes sequence properties</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><img src="images/ch7_thermompnn.png" alt="Chapter 7" width="240"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>8. LangChain for Drug Discovery</strong></td>
+<td style="text-align: left;">Drug generation with CVAEs and knowledge-graph integration with Neo4j</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: left;"><img src="images/ch8_vae_latentspace.png" alt="Chapter 8 — CVAE latent space" width="230"> <img src="images/ch8_neo4j_drug_graph.png" alt="Chapter 8 — Neo4j drug graph" width="230"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>9. LangChain for Medicine and Healthcare</strong></td>
+<td style="text-align: left;">Assistants that transcribe speech, extract structured EMR data and generate summaries</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: left;"><img src="images/ch9_report_generation.png" alt="Chapter 9" width="240"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>10. LangChain for Enterprise</strong></td>
+<td style="text-align: left;">Security, compliance and deployment: guardrails, LangSmith, Langfuse, CrewAI and the alternatives that work alongside LangChain</td>
+<td style="text-align: center;">14</td>
+<td style="text-align: left;"><img src="images/ch10_autogen_2.png" alt="Chapter 10" width="240"></td>
+</tr>
+</tbody>
+</table>
+<p><a href="UPDATE_2026.md">UPDATE_2026.md</a> tracks the refresh status of every notebook.</p>
+</section>
+<section id="use-with-open-webui" class="level2">
+<h2 class="anchored" data-anchor-id="use-with-open-webui">Use with Open WebUI</h2>
+<p>The service exposes Open WebUI-compatible endpoints (<code>/runs</code>, <code>/runs/full</code>, <code>/v1/chat/completions</code>, <code>/v1/models</code>), so an Open WebUI installation can call it directly. For an execution-graph panel inside Open WebUI, use the companion fork, which shows the supervisor, the teams and the review rounds while a run progresses:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="at">-b</span> feat/execution-graph-visualization https://github.com/IvanReznikov/open-webui.git open-webui-fork</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>See <a href="https://github.com/open-webui/open-webui/pull/27447">open-webui PR #27447</a> for details.</p>
+<p><img src="images/lifesciencebench_langgraph.png" alt="Deep 3-round research run shown in the Open WebUI execution graph panel" width="820"></p>
+</section>
+<section id="testing" class="level2">
+<h2 class="anchored" data-anchor-id="testing">Testing</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> tests <span class="at">-m</span> <span class="st">"not live and not slow"</span>   <span class="co"># offline unit and API tests — what CI runs</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pytest</span> tests <span class="at">-m</span> live                      <span class="co"># checks against public science APIs (needs internet)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Continuous integration runs the offline suite on Python 3.11 for every push and pull request, and first verifies that the whole registry imports.</p>
+</section>
+<section id="walkthrough-video" class="level2">
+<h2 class="anchored" data-anchor-id="walkthrough-video">Walkthrough video</h2>
+<p><a href="demo_media/lifesciencebench_demo_dark.mp4">Watch the two-minute walkthrough</a>: a LangGraph run grounded in the evidence corpus, the node inspector, a compound profile, a clinical calculator, the safety gate and a corpus search. Dark mode, with a soundtrack synthesised in-house — no third-party audio. The individual scenes are the screenshots shown above, kept in <a href="demo_media/screenshots/"><code>demo_media/screenshots/</code></a>.</p>
+</section>
+<section id="documentation" class="level2">
+<h2 class="anchored" data-anchor-id="documentation">Documentation</h2>
+<ul>
+<li><a href="docs/user_manual.md"><strong>User manual</strong></a> — setup and LLM providers, every endpoint, the 134-tool catalog by domain, operational notes and guardrails.</li>
+<li><a href="UPDATE_2026.md"><strong>UPDATE_2026.md</strong></a> — what the 2026 refresh changed and the status of each chapter’s notebooks.</li>
+</ul>
+<p>LifeScienceBench builds on LangChain and LangGraph, with optional LangSmith tracing; RDKit, scanpy, PyDESeq2 and GSEApy; and public APIs from NCBI, EMBL-EBI, UniProt, PubChem, ChEMBL, Open Targets, gnomAD, ClinVar, ClinicalTrials.gov, Europe PMC, openFDA, NLM and others. Credits for every wrapped service are in the <a href="docs/user_manual.md#8-credits">user manual</a>.</p>
+</section>
+<section id="contributing" class="level2">
+<h2 class="anchored" data-anchor-id="contributing">Contributing</h2>
+<p>Contributions, corrections and pull requests are welcome. Please open an issue first to describe what you would like to change.</p>
+</section>
+<section id="license" class="level2">
+<h2 class="anchored" data-anchor-id="license">License</h2>
+<p>Released under the <a href="LICENSE">MIT License</a>.</p>
+</section>
+<section id="author" class="level2">
+<h2 class="anchored" data-anchor-id="author">Author</h2>
+<p><strong>Ivan Reznikov, PhD</strong> — Principal Data Scientist, Adjunct Professor, LangChain Community Leader and Ambassador, Speaker.</p>
+<p>📍 UAE · 🔗 <a href="https://www.linkedin.com/in/ivanreznikov/">LinkedIn</a> · 📰 <a href="https://medium.com/@ivanreznikov">Medium</a> · ✉️ <code>ivanreznikov[a]gmail.com</code></p>
+<p>Follow <a href="https://github.com/IvanReznikov"><span class="citation" data-cites="ivanreznikov">@ivanreznikov</span></a> for updates. If the repository is useful to you, a star helps others find it.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

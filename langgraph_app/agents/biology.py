@@ -61,13 +61,17 @@ def _run_biology_agent(
     errors = [k for k, v in tool_results.items() if v.get("status") == "error"]
 
     if successes:
-        output["summary"] = f"Biology agent ran {len(tool_results)} tool(s): {', '.join(successes)} succeeded"
+        output["summary"] = (
+            f"Biology agent ran {len(tool_results)} tool(s): {', '.join(successes)} succeeded"
+        )
     elif errors:
         output["status"] = "error"
         output["summary"] = f"Biology tools failed: {', '.join(errors)}"
     else:
         output["status"] = "abstain"
-        output["summary"] = "No biology tools matched. Try providing a protein/peptide sequence (≥20 residues), FASTA text, or omics CSV data."
+        output["summary"] = (
+            "No biology tools matched. Try providing a protein/peptide sequence (≥20 residues), FASTA text, or omics CSV data."
+        )
 
     output["warnings"].append(
         "Biological tools provide sequence validation and composition only. No functional, structural, or clinical inference."
@@ -76,11 +80,18 @@ def _run_biology_agent(
     return output
 
 
-register_agent(AgentMeta(
-    name="biology",
-    description="Biology domain expert — protein/peptide sequence QC, FASTA record parsing, and omics expression data profiling. Provide sequences or CSV data.",
-    domain="biology",
-    tool_names=["protein_sequence_qc", "fasta_parser", "omics_qc", "biology_knowledge"],
-    requires_llm=False,
-    run_func=_run_biology_agent,
-))
+register_agent(
+    AgentMeta(
+        name="biology",
+        description="Biology domain expert — protein/peptide sequence QC, FASTA record parsing, and omics expression data profiling. Provide sequences or CSV data.",
+        domain="biology",
+        tool_names=[
+            "protein_sequence_qc",
+            "fasta_parser",
+            "omics_qc",
+            "biology_knowledge",
+        ],
+        requires_llm=False,
+        run_func=_run_biology_agent,
+    )
+)

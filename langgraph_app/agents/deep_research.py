@@ -33,7 +33,10 @@ def _run_deep_research_agent(
             result = tools["deep_research_knowledge"](question=question)
             tool_results["deep_research_knowledge"] = result
         except Exception as e:
-            tool_results["deep_research_knowledge"] = {"status": "error", "summary": str(e)}
+            tool_results["deep_research_knowledge"] = {
+                "status": "error",
+                "summary": str(e),
+            }
 
     output["tool_results"] = tool_results
     successes = [k for k, v in tool_results.items() if v.get("status") == "success"]
@@ -58,11 +61,13 @@ def _run_deep_research_agent(
     return output
 
 
-register_agent(AgentMeta(
-    name="deep_research",
-    description="Deep systematic research agent — designs search strategies, aggregates multi-source evidence, grades evidence quality (GRADE/OCEBM), identifies contradictions and knowledge gaps. LLM-powered for thorough evidence synthesis.",
-    domain="research",
-    tool_names=["deep_research_knowledge"],
-    requires_llm=True,
-    run_func=_run_deep_research_agent,
-))
+register_agent(
+    AgentMeta(
+        name="deep_research",
+        description="Deep systematic research agent — designs search strategies, aggregates multi-source evidence, grades evidence quality (GRADE/OCEBM), identifies contradictions and knowledge gaps. LLM-powered for thorough evidence synthesis.",
+        domain="research",
+        tool_names=["deep_research_knowledge"],
+        requires_llm=True,
+        run_func=_run_deep_research_agent,
+    )
+)

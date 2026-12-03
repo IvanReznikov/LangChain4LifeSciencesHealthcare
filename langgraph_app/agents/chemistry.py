@@ -65,13 +65,17 @@ def _run_chemistry_agent(
     errors = [k for k, v in tool_results.items() if v.get("status") == "error"]
 
     if successes:
-        output["summary"] = f"Chemistry agent ran {len(tool_results)} tool(s): {', '.join(successes)} succeeded"
+        output["summary"] = (
+            f"Chemistry agent ran {len(tool_results)} tool(s): {', '.join(successes)} succeeded"
+        )
     elif errors:
         output["status"] = "error"
         output["summary"] = f"Chemistry tools failed: {', '.join(errors)}"
     else:
         output["status"] = "abstain"
-        output["summary"] = "No chemistry tools matched the question. Try providing a SMILES string or a more specific chemistry query."
+        output["summary"] = (
+            "No chemistry tools matched the question. Try providing a SMILES string or a more specific chemistry query."
+        )
 
     output["warnings"].append(
         "Chemical tools compute molecular properties only. No inference of activity, toxicity, synthesis feasibility, or clinical suitability."
@@ -80,12 +84,21 @@ def _run_chemistry_agent(
     return output
 
 
-register_agent(AgentMeta(
-    name="chemistry",
-    description="Chemistry domain expert — molecular identity (MW, LogP, TPSA, formula), structural similarity (Tanimoto), and assay curation. Provide SMILES: <structure>.",
-    domain="chemistry",
-    tool_names=["molecular_identity", "chemical_similarity", "assay_curation", "chemistry_knowledge",
-                "retrosynthesis_planner", "spectroscopy_interpreter", "reaction_predictor"],
-    requires_llm=False,
-    run_func=_run_chemistry_agent,
-))
+register_agent(
+    AgentMeta(
+        name="chemistry",
+        description="Chemistry domain expert — molecular identity (MW, LogP, TPSA, formula), structural similarity (Tanimoto), and assay curation. Provide SMILES: <structure>.",
+        domain="chemistry",
+        tool_names=[
+            "molecular_identity",
+            "chemical_similarity",
+            "assay_curation",
+            "chemistry_knowledge",
+            "retrosynthesis_planner",
+            "spectroscopy_interpreter",
+            "reaction_predictor",
+        ],
+        requires_llm=False,
+        run_func=_run_chemistry_agent,
+    )
+)

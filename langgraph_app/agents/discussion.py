@@ -61,7 +61,9 @@ def _run_discussion_agent(
     if evidence:
         context_parts.append("\nEVIDENCE:")
         for e in evidence[:5]:
-            context_parts.append(f"- [{e.get('citation', '?')}] {e.get('excerpt', '')[:200]}")
+            context_parts.append(
+                f"- [{e.get('citation', '?')}] {e.get('excerpt', '')[:200]}"
+            )
 
     for agent_name, agent_out in agent_outputs.items():
         if agent_name == "discussion":
@@ -98,22 +100,25 @@ CRITICAL RULES:
 - If evidence is insufficient, say so clearly — do not invent findings."""
 
                 from langchain_core.messages import HumanMessage
+
                 response = llm.invoke([HumanMessage(content=prompt)])
-                response_text = response.content if hasattr(response, 'content') else str(response)
+                response_text = (
+                    response.content if hasattr(response, "content") else str(response)
+                )
 
                 # Parse structured response
                 findings = ""
                 concerns = ""
                 recommendation = ""
 
-                for line in response_text.split('\n'):
+                for line in response_text.split("\n"):
                     line = line.strip()
-                    if line.startswith('FINDINGS:'):
-                        findings = line.replace('FINDINGS:', '').strip()
-                    elif line.startswith('CONCERNS:'):
-                        concerns = line.replace('CONCERNS:', '').strip()
-                    elif line.startswith('RECOMMENDATION:'):
-                        recommendation = line.replace('RECOMMENDATION:', '').strip()
+                    if line.startswith("FINDINGS:"):
+                        findings = line.replace("FINDINGS:", "").strip()
+                    elif line.startswith("CONCERNS:"):
+                        concerns = line.replace("CONCERNS:", "").strip()
+                    elif line.startswith("RECOMMENDATION:"):
+                        recommendation = line.replace("RECOMMENDATION:", "").strip()
 
                 output["reviewers"][role_def["role"]] = {
                     "label": role_def["label"],
@@ -156,7 +161,9 @@ CRITICAL RULES:
     ]
 
     reviewer_count = len(output["reviewers"])
-    output["summary"] = f"Discussion panel: {reviewer_count} independent reviewers assessed the evidence"
+    output["summary"] = (
+        f"Discussion panel: {reviewer_count} independent reviewers assessed the evidence"
+    )
 
     output["warnings"].append(
         "This is a structured facilitation artifact, not simulated expert authority. "
@@ -166,11 +173,13 @@ CRITICAL RULES:
     return output
 
 
-register_agent(AgentMeta(
-    name="discussion",
-    description="Multi-perspective scientific review board — 3 independent reviewers (domain scientist, methods critic, data-quality reviewer) assess findings, identify gaps, and recommend next steps. Requires LLM.",
-    domain="discussion",
-    tool_names=[],
-    requires_llm=True,
-    run_func=_run_discussion_agent,
-))
+register_agent(
+    AgentMeta(
+        name="discussion",
+        description="Multi-perspective scientific review board — 3 independent reviewers (domain scientist, methods critic, data-quality reviewer) assess findings, identify gaps, and recommend next steps. Requires LLM.",
+        domain="discussion",
+        tool_names=[],
+        requires_llm=True,
+        run_func=_run_discussion_agent,
+    )
+)

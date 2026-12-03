@@ -31,7 +31,10 @@ def _run_scientific_writer_agent(
             result = tools["scientific_writer_knowledge"](question=question)
             tool_results["scientific_writer_knowledge"] = result
         except Exception as e:
-            tool_results["scientific_writer_knowledge"] = {"status": "error", "summary": str(e)}
+            tool_results["scientific_writer_knowledge"] = {
+                "status": "error",
+                "summary": str(e),
+            }
 
     output["tool_results"] = tool_results
     successes = [k for k, v in tool_results.items() if v.get("status") == "success"]
@@ -51,11 +54,13 @@ def _run_scientific_writer_agent(
     return output
 
 
-register_agent(AgentMeta(
-    name="scientific_writer",
-    description="Scientific writer — draft abstracts, introductions, methods, results, discussions, grant proposals, review articles, figure legends. LLM-powered. All output is draft-level; human review required.",
-    domain="writing",
-    tool_names=["scientific_writer_knowledge"],
-    requires_llm=True,
-    run_func=_run_scientific_writer_agent,
-))
+register_agent(
+    AgentMeta(
+        name="scientific_writer",
+        description="Scientific writer — draft abstracts, introductions, methods, results, discussions, grant proposals, review articles, figure legends. LLM-powered. All output is draft-level; human review required.",
+        domain="writing",
+        tool_names=["scientific_writer_knowledge"],
+        requires_llm=True,
+        run_func=_run_scientific_writer_agent,
+    )
+)

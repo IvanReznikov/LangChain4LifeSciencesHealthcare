@@ -1,21 +1,20 @@
-"""Quick end-to-end test of the LangGraph application."""
-import sys, os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+"""Quick end-to-end smoke test of the LangGraph supervisor application."""
 
-# Trigger registrations
-import langgraph_app.tools.chemistry_tools  # noqa
-import langgraph_app.tools.biology_tools    # noqa
-import langgraph_app.tools.medical_tools    # noqa
-import langgraph_app.tools.rag_tools        # noqa
-import langgraph_app.agents.chemistry       # noqa
-import langgraph_app.agents.biology         # noqa
-import langgraph_app.agents.medical         # noqa
-import langgraph_app.agents.literature_review  # noqa
-import langgraph_app.agents.discussion      # noqa
-
-from langgraph_app.graph import get_graph
+import os
+import sys
 from uuid import uuid4
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# Windows consoles default to cp1252 — force UTF-8 so report output can't crash the CLI.
+for _stream in (sys.stdout, sys.stderr):
+    if _stream is not None and hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
+from langgraph_app.bootstrap import bootstrap
+from langgraph_app.graph import get_graph
+
+bootstrap()
 graph = get_graph()
 
 # Test 1: Chemistry agent (no LLM needed)
@@ -32,13 +31,17 @@ state = {
 }
 
 final = None
+seen_outputs = set()  # stream_mode="values" re-emits agent_outputs every node — print each once
 for event in graph.stream(state, config1, stream_mode="values"):
     final = event
-    agents = event.get("agent_outputs", {})
-    for aname, aout in agents.items():
-        status = aout.get("status", "?")
-        summary = aout.get("summary", "")
-        print(f"  [{status}] {aname}: {summary[:120]}")
+    for aname, aout in event.get("agent_outputs", {}).items():
+        output_key = f"{aname}:{aout.get('summary', '')}"
+        if output_key in seen_outputs:
+            continue
+        seen_outputs.add(output_key)
+        print(
+            f"  [{aout.get('status', '?')}] {aname}: {aout.get('summary', '')[:120]}"
+        )
 
 print("\n--- FINAL REPORT (first 600 chars) ---")
 if final:
@@ -58,13 +61,17 @@ state2 = {
 }
 
 final2 = None
+seen_outputs2 = set()
 for event in graph.stream(state2, config2, stream_mode="values"):
     final2 = event
-    agents = event.get("agent_outputs", {})
-    for aname, aout in agents.items():
-        status = aout.get("status", "?")
-        summary = aout.get("summary", "")
-        print(f"  [{status}] {aname}: {summary[:120]}")
+    for aname, aout in event.get("agent_outputs", {}).items():
+        output_key = f"{aname}:{aout.get('summary', '')}"
+        if output_key in seen_outputs2:
+            continue
+        seen_outputs2.add(output_key)
+        print(
+            f"  [{aout.get('status', '?')}] {aname}: {aout.get('summary', '')[:120]}"
+        )
 
 print("\n--- FINAL REPORT (first 600 chars) ---")
 if final2:
@@ -84,13 +91,17 @@ state3 = {
 }
 
 final3 = None
+seen_outputs3 = set()
 for event in graph.stream(state3, config3, stream_mode="values"):
     final3 = event
-    agents = event.get("agent_outputs", {})
-    for aname, aout in agents.items():
-        status = aout.get("status", "?")
-        summary = aout.get("summary", "")
-        print(f"  [{status}] {aname}: {summary[:120]}")
+    for aname, aout in event.get("agent_outputs", {}).items():
+        output_key = f"{aname}:{aout.get('summary', '')}"
+        if output_key in seen_outputs3:
+            continue
+        seen_outputs3.add(output_key)
+        print(
+            f"  [{aout.get('status', '?')}] {aname}: {aout.get('summary', '')[:120]}"
+        )
 
 print("\n--- FINAL REPORT (first 400 chars) ---")
 if final3:

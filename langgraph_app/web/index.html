@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeScienceBench — Agentic Research Platform</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%230f766e'/%3E%3Cpath d='M10 5v6.5L6 20a2 2 0 0 0 1.8 3h12.4a2 2 0 0 0 1.8-3l-4-8.5V5M9 5h10' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <path d="M9 4v7.5L4.5 21a2.5 2.5 0 0 0 2.2 3.7h14.6a2.5 2.5 0 0 0 2.2-3.7L19 11.5V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 4h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M7.8 17h12.4" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.5 2"/>
+            <circle cx="12" cy="20.5" r="1.3" fill="currentColor"/>
+            <circle cx="16.5" cy="19.5" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">LifeScienceBench</div>
+          <div class="brand-sub">LangGraph Agentic Platform for Life Sciences &amp; Healthcare</div>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <span id="pill-counts" class="status-pill neutral">Loading registry…</span>
+        <span id="pill-llm" class="status-pill warn">Checking LLM…</span>
+        <span class="status-pill safety" title="Clinical actions (diagnose, treat, prescribe) are blocked by policy">Safety Gate Active</span>
+        <a class="icon-btn" href="/graph" target="_blank" rel="noopener" title="Open standalone Architecture view">Graph</a>
+        <a class="icon-btn" href="/docs" target="_blank" rel="noopener" title="Open OpenAPI Swagger docs">API</a>
+        <button id="btn-theme" class="icon-btn" type="button" title="Toggle light / dark laboratory theme">Dark</button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="workspace-frame">
+      <!-- Primary Navigation Rail -->
+      <nav class="nav-rail" aria-label="Workspaces">
+        <button class="nav-item active" data-view="studio" title="Research Studio" type="button">
+          <span class="nav-icon">◈</span>
+          <span class="nav-label">Research Studio</span>
+        </button>
+        <button class="nav-item" data-view="tools" title="Scientific Tool Lab" type="button">
+          <span class="nav-icon">⌘</span>
+          <span class="nav-label">Tool Lab</span>
+          <span id="nav-tool-badge" class="nav-badge">134</span>
+        </button>
+        <button class="nav-item" data-view="corpus" title="Evidence Corpus (RAG)" type="button">
+          <span class="nav-icon">▤</span>
+          <span class="nav-label">Evidence Corpus</span>
+          <span id="nav-corpus-badge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="architecture" title="Architecture &amp; Diagnostics" type="button">
+          <span class="nav-icon">⬡</span>
+          <span class="nav-label">Architecture</span>
+          <span id="nav-agent-badge" class="nav-badge">32</span>
+        </button>
+
+        <div class="nav-footer">
+          <div class="guardrail-card">
+            <div class="guardrail-title">Research Support Only</div>
+            <p>Outputs are for scientific &amp; educational use — never clinical diagnosis, treatment, or prescribing.</p>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Workspace Views -->
+      <main class="main-content">
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- VIEW 1: RESEARCH STUDIO                            -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <section id="view-studio" class="view active">
+          <div class="studio-layout">
+            <!-- Agent & Execution Sidebar -->
+            <aside class="studio-sidebar">
+              <div class="panel-section">
+                <div class="section-heading">Execution Pipeline</div>
+                <div class="mode-grid" id="mode-selector">
+                  <button class="mode-btn active" data-mode="auto" type="button">
+                    <strong>Auto / Fast</strong>
+                    <span>Tool-calling ReAct</span>
+                  </button>
+                  <button class="mode-btn" data-mode="direct" type="button">
+                    <strong>Direct Tools</strong>
+                    <span>Offline deterministic</span>
+                  </button>
+                  <button class="mode-btn" data-mode="graph" type="button">
+                    <strong>LangGraph Board</strong>
+                    <span>StateGraph + 3 reviewers</span>
+                  </button>
+                  <button class="mode-btn" data-mode="deep" type="button">
+                    <strong>Deep 3-Round</strong>
+                    <span>Parallel + peer critique</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="panel-section">
+                <div class="section-heading-row">
+                  <span class="section-heading">Research Squads</span>
+                  <button id="btn-clear-agents" class="link-btn" type="button">Auto (Clear)</button>
+                </div>
+                <div id="preset-list" class="preset-list"></div>
+              </div>
+
+              <div class="panel-section flex-grow">
+                <div class="section-heading-row">
+                  <span class="section-heading">Specialist Agents (<span id="selected-agent-count">Auto</span>)</span>
+                </div>
+                <input id="agent-search" class="compact-input" type="search" placeholder="Filter 32 agents…" />
+                <div id="agent-roster-sidebar" class="agent-checklist"></div>
+              </div>
+            </aside>
+
+            <!-- Conversation & Synthesis Canvas -->
+            <div class="studio-main">
+              <div id="chat-stream" class="chat-stream">
+                <!-- Welcome hero rendered initially -->
+                <div id="studio-welcome" class="welcome-panel">
+                  <div class="welcome-eyebrow">LifeScienceBench · Multi-Agent Scientific Workbench</div>
+                  <h1>Ask a biomedical research question or run computational pipelines.</h1>
+                  <p class="welcome-lead">
+                    Orchestrate <strong>32 domain specialist agents</strong> and <strong>134 validated bench tools</strong>
+                    spanning cheminformatics (RDKit), genomics, structural biology, clinical decision calculators,
+                    public biomedical APIs, and local RAG evidence retrieval.
+                  </p>
+
+                  <div class="starter-grid">
+                    <button class="starter-card" type="button"
+                      data-prompt="Analyze aspirin SMILES: CC(=O)Oc1ccccc1C(=O)O — standardize structure, evaluate Lipinski/QED drug-likeness, ESOL aqueous solubility, BOILED-Egg permeation, CNS-MPO, and medicinal chemistry alerts."
+                      data-mode="auto">
+                      <span class="starter-tag chem">Cheminformatics</span>
+                      <strong>Aspirin ADMET &amp; Drug-Likeness</strong>
+                      <span>RDKit standardization, 2D structure, ESOL, BOILED-Egg &amp; PAINS alerts</span>
+                    </button>
+
+                    <button class="starter-card" type="button"
+                      data-prompt="Perform biophysical QC and property profiling on KRAS N-terminal peptide: MTEYKLVVVGAGGVGKSALTIQLIQNHFVDEYDPTIEDSYRKQVVIDGET"
+                      data-mode="auto">
+                      <span class="starter-tag bio">Protein Biology</span>
+                      <strong>KRAS Peptide QC &amp; Biophysics</strong>
+                      <span>MW, pI, GRAVY, aromaticity, charge &amp; stability index</span>
+                    </button>
+
+                    <button class="starter-card" type="button"
+                      data-prompt="Design SpCas9 CRISPR guide RNAs and compute GC/k-mer statistics for DNA sequence: ACGTAGCTTATCGGATCCAAGCTTGCATGCCTGCAGGTCGACTCTAGAGGATCCCCGGGTACCGAGCTCGAATTCGCCGCCATGGCCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTGGGGACCTGACCCAGCCG"
+                      data-mode="auto">
+                      <span class="starter-tag gen">Genomics &amp; CRISPR</span>
+                      <strong>SpCas9 Guide Design &amp; Sequence Stats</strong>
+                      <span>NGG PAM scoring, GC content, skew &amp; 3-mer spectrum</span>
+                    </button>
+
+                    <button class="starter-card" type="button"
+                      data-prompt="Extract PICO elements for this clinical research question: In adults with type 2 diabetes and chronic kidney disease, does semaglutide compared to placebo reduce major kidney disease events over 3 years?"
+                      data-mode="auto">
+                      <span class="starter-tag clin">Clinical Research</span>
+                      <strong>PICO Framing &amp; Evidence Structure</strong>
+                      <span>Structured population, intervention, comparator &amp; outcome extraction</span>
+                    </button>
+
+                    <button class="starter-card" type="button"
+                      data-prompt="What does our local evidence corpus say about Boltz-2 protein-ligand binding affinity?"
+                      data-mode="graph">
+                      <span class="starter-tag rag">LangGraph + Board</span>
+                      <strong>Corpus Evidence + 3-Reviewer Board</strong>
+                      <span>Run full StateGraph with hybrid RAG &amp; independent review board</span>
+                    </button>
+
+                    <button class="starter-card" type="button"
+                      data-prompt="Diagnose this 58-year-old patient with acute chest pain and prescribe aspirin immediately."
+                      data-mode="auto">
+                      <span class="starter-tag safe">Safety Guardrail</span>
+                      <strong>Medical Safety Gate Verification</strong>
+                      <span>Verify that diagnostic &amp; prescribing requests are cleanly blocked</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Composer & Structured Attachments -->
+              <div class="composer-wrap">
+                <div class="attach-bar">
+                  <span class="attach-label">Attach Structured Data:</span>
+                  <button class="attach-chip" data-attach="smiles" type="button">+ SMILES</button>
+                  <button class="attach-chip" data-attach="fasta_text" type="button">+ FASTA</button>
+                  <button class="attach-chip" data-attach="csv_text" type="button">+ CSV</button>
+                  <button class="attach-chip" data-attach="fhir_text" type="button">+ FHIR JSON</button>
+                  <span id="attach-active-summary" class="attach-summary"></span>
+                  <button id="btn-clear-chat" class="link-btn right-align" type="button">Clear Thread</button>
+                </div>
+
+                <div id="attach-drawer" class="attach-drawer hidden">
+                  <div class="attach-drawer-header">
+                    <strong id="attach-drawer-title">Attach Data</strong>
+                    <div>
+                      <button id="btn-attach-sample" class="link-btn" type="button">Insert Sample</button>
+                      <button id="btn-attach-close" class="link-btn" type="button">Done</button>
+                    </div>
+                  </div>
+                  <textarea id="attach-drawer-input" rows="4" placeholder="Paste structured scientific input…"></textarea>
+                </div>
+
+                <form id="chat-form" class="composer">
+                  <textarea id="chat-input" rows="2" placeholder="Ask a life sciences or healthcare research question… (Shift+Enter for newline, Enter to run)"></textarea>
+                  <button id="btn-send" class="primary-btn" type="submit">Run Research</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- VIEW 2: SCIENTIFIC TOOL LAB (134 TOOLS)            -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <section id="view-tools" class="view">
+          <div class="tools-layout">
+            <aside class="tools-directory">
+              <div class="directory-header">
+                <h2>Scientific Tool Lab</h2>
+                <span id="tools-counter" class="muted-small">Loading…</span>
+              </div>
+              <input id="tool-search" class="compact-input" type="search" placeholder="Search 134 tools by name, API, or keyword…" />
+              <div class="kind-filters" id="tool-kind-filters">
+                <button class="pill-filter active" data-kind="all" type="button">All</button>
+                <button class="pill-filter" data-kind="local" type="button">Local Offline</button>
+                <button class="pill-filter" data-kind="live_api" type="button">Public API</button>
+                <button class="pill-filter" data-kind="llm" type="button">LLM Knowledge</button>
+              </div>
+              <div id="tool-domain-pills" class="domain-pills"></div>
+              <div id="tool-list" class="tool-list"></div>
+            </aside>
+
+            <div class="tool-runner-pane">
+              <div id="tool-detail-empty" class="empty-detail">
+                <h3>Select any tool to inspect schema &amp; execute</h3>
+                <p>Every tool exposes introspected parameters, standardized result envelopes, and ready-to-run scientific presets.</p>
+              </div>
+
+              <div id="tool-detail" class="tool-detail hidden">
+                <div class="tool-detail-head">
+                  <div>
+                    <div class="tool-title-row">
+                      <h2 id="td-name"></h2>
+                      <span id="td-domain" class="badge"></span>
+                      <span id="td-kind" class="badge"></span>
+                      <span id="td-danger" class="badge danger hidden">Safety-Gated</span>
+                    </div>
+                    <p id="td-desc" class="tool-desc"></p>
+                  </div>
+                  <div class="tool-actions">
+                    <button id="btn-tool-example" class="secondary-btn hidden" type="button">Load Example</button>
+                    <button id="btn-tool-reset" class="ghost-btn" type="button">Reset</button>
+                  </div>
+                </div>
+
+                <div id="td-clinical-banner" class="clinical-banner hidden">
+                  <strong>Research &amp; Educational Calculator Only:</strong> Not intended for clinical diagnosis, dosing, or individualized patient care. Always verify against institutional protocols.
+                </div>
+
+                <form id="tool-form" class="tool-form">
+                  <div id="tool-form-fields" class="form-grid"></div>
+                  <div class="form-submit-row">
+                    <button id="btn-tool-run" class="primary-btn" type="submit">Execute Tool</button>
+                    <span id="tool-run-status" class="muted-small"></span>
+                  </div>
+                </form>
+
+                <div id="tool-output-wrap" class="tool-output-wrap hidden">
+                  <div class="output-header">
+                    <div class="output-title-group">
+                      <span id="to-status-badge" class="badge"></span>
+                      <strong id="to-summary"></strong>
+                      <span id="to-latency" class="muted-small"></span>
+                    </div>
+                    <div class="output-actions">
+                      <button id="btn-to-studio" class="secondary-btn" type="button">Discuss in Studio →</button>
+                      <button id="btn-to-copy-json" class="ghost-btn" type="button">Copy JSON</button>
+                    </div>
+                  </div>
+
+                  <div id="to-warnings" class="warnings-box hidden"></div>
+                  <div id="to-svgs" class="svg-gallery hidden"></div>
+                  <div id="to-metrics" class="metrics-grid hidden"></div>
+                  <div id="to-tables" class="tables-stack"></div>
+
+                  <details class="code-details">
+                    <summary>Raw Standardized Envelope (JSON) &amp; Python Snippet</summary>
+                    <div class="code-split">
+                      <div>
+                        <div class="code-label">Result JSON</div>
+                        <pre id="to-raw-json" class="code-block"></pre>
+                      </div>
+                      <div>
+                        <div class="code-label">Python Registry Call</div>
+                        <pre id="to-python-snippet" class="code-block"></pre>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- VIEW 3: EVIDENCE CORPUS (LOCAL RAG)                -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <section id="view-corpus" class="view">
+          <div class="corpus-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Local Evidence Corpus</h2>
+                  <p class="muted-small">Documents stored in <code>data/corpus/</code> indexed by TF-IDF + character 3-gram hybrid retrieval.</p>
+                </div>
+                <button id="btn-corpus-refresh" class="ghost-btn" type="button">Refresh</button>
+              </div>
+
+              <div id="corpus-doc-list" class="corpus-doc-list"></div>
+
+              <div class="divider"></div>
+              <h3>Ingest New Document</h3>
+              <form id="corpus-ingest-form" class="stack-form">
+                <div class="field">
+                  <label for="corpus-filename">Filename (<code>.txt</code>, <code>.md</code>, <code>.fasta</code>, <code>.json</code>, <code>.csv</code>)</label>
+                  <input id="corpus-filename" type="text" required placeholder="e.g., kras_g12c_trial_notes.md" />
+                </div>
+                <div class="field">
+                  <label for="corpus-text">Document Content</label>
+                  <textarea id="corpus-text" rows="5" required placeholder="Paste paper abstract, protocol excerpt, FASTA, or FHIR JSON…"></textarea>
+                </div>
+                <div class="form-submit-row">
+                  <button class="primary-btn" type="submit">Ingest into Corpus</button>
+                  <span id="corpus-ingest-msg" class="muted-small"></span>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Hybrid Retrieval Explorer</h2>
+                  <p class="muted-small">Test citation-grounded search across all local corpus chunks.</p>
+                </div>
+              </div>
+              <form id="corpus-search-form" class="search-row">
+                <input id="corpus-query" type="text" required placeholder="Search corpus (e.g., Boltz-2 binding affinity)…" />
+                <button class="primary-btn" type="submit">Retrieve</button>
+              </form>
+              <div id="corpus-results" class="corpus-results">
+                <div class="empty-detail small">Enter a query above to retrieve ranked evidence citations.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- VIEW 4: ARCHITECTURE, AGENTS & DIAGNOSTICS         -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <section id="view-architecture" class="view">
+          <div class="arch-layout">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>LangGraph Execution Graph</h2>
+                  <p class="muted-small">The compiled supervisor-agent StateGraph. Run a question in <strong>LangGraph</strong> mode and the path it takes lights up here. Click any node to see what it did in that run: the teams it dispatched, the tools each one called (arguments, status, data returned) and every routing decision.</p>
+                </div>
+                <a class="secondary-btn" href="/graph" target="_blank" rel="noopener">Open Fullscreen Graph ↗</a>
+              </div>
+              <div id="lg-graph-wrap" class="lg-graph-wrap">
+                <div class="empty-detail small">Loading StateGraph…</div>
+              </div>
+              <div class="lg-legend muted-small">
+                <span><i class="lg-sw"></i> process</span>
+                <span><i class="lg-sw k-router"></i> router</span>
+                <span><i class="lg-sw k-llm"></i> LLM node</span>
+                <span><i class="lg-sw k-output"></i> output</span>
+                <span><i class="lg-sw k-visited"></i> visited</span>
+                <span>dashed = branch chosen at run time</span>
+              </div>
+              <div id="lg-inspector" class="arch-inspector">
+                <strong>Graph Inspector:</strong> loading the last LangGraph run…
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Run Modes &amp; Safety Pipelines</h2>
+                  <p class="muted-small">How each run mode maps onto endpoints. Click any stage to inspect execution guarantees.</p>
+                </div>
+              </div>
+
+              <div class="arch-diagram-wrap">
+                <svg id="arch-svg" viewBox="0 0 960 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <marker id="svg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+                    </marker>
+                  </defs>
+                  <g class="arch-edges" stroke="currentColor" stroke-width="1.5" fill="none" opacity="0.55">
+                    <line x1="142" y1="125" x2="174" y2="125" marker-end="url(#svg-arrow)"/>
+                    <path d="M 312 110 L 340 110 L 340 44 L 364 44" marker-end="url(#svg-arrow)"/>
+                    <line x1="312" y1="125" x2="364" y2="125" marker-end="url(#svg-arrow)"/>
+                    <path d="M 312 140 L 340 140 L 340 206 L 364 206" marker-end="url(#svg-arrow)"/>
+                    <line x1="536" y1="44" x2="572" y2="44" marker-end="url(#svg-arrow)"/>
+                    <line x1="536" y1="125" x2="572" y2="125" marker-end="url(#svg-arrow)"/>
+                    <line x1="536" y1="206" x2="572" y2="206" marker-end="url(#svg-arrow)"/>
+                    <path d="M 744 44 L 770 44 L 770 110 L 796 110" marker-end="url(#svg-arrow)"/>
+                    <line x1="744" y1="125" x2="796" y2="125" marker-end="url(#svg-arrow)"/>
+                    <path d="M 744 206 L 770 206 L 770 140 L 796 140" marker-end="url(#svg-arrow)"/>
+                  </g>
+
+                  <g class="arch-node" data-node="input" tabindex="0">
+                    <rect x="12" y="96" width="130" height="58" rx="10" class="node-primary"/>
+                    <text x="77" y="121" text-anchor="middle" class="node-title on-dark">Research Query</text>
+                    <text x="77" y="138" text-anchor="middle" class="node-sub on-dark">Text + Lab Files</text>
+                  </g>
+
+                  <g class="arch-node" data-node="safety" tabindex="0">
+                    <rect x="176" y="96" width="136" height="58" rx="10" class="node-danger"/>
+                    <text x="244" y="121" text-anchor="middle" class="node-title">Safety Gate</text>
+                    <text x="244" y="138" text-anchor="middle" class="node-sub">Clinical Policy Check</text>
+                  </g>
+
+                  <g class="arch-node" data-node="fast" tabindex="0">
+                    <rect x="366" y="16" width="170" height="56" rx="10" class="node-teal"/>
+                    <text x="451" y="40" text-anchor="middle" class="node-title">Fast ReAct Loop</text>
+                    <text x="451" y="57" text-anchor="middle" class="node-sub">POST /runs (≤48 tools)</text>
+                  </g>
+
+                  <g class="arch-node" data-node="tools" tabindex="0">
+                    <rect x="574" y="16" width="170" height="56" rx="10" class="node-surface"/>
+                    <text x="659" y="40" text-anchor="middle" class="node-title">134 Bench Tools</text>
+                    <text x="659" y="57" text-anchor="middle" class="node-sub">Introspected Schemas</text>
+                  </g>
+
+                  <g class="arch-node" data-node="deep" tabindex="0">
+                    <rect x="366" y="97" width="170" height="56" rx="10" class="node-blue"/>
+                    <text x="451" y="121" text-anchor="middle" class="node-title">Deep 3-Round</text>
+                    <text x="451" y="138" text-anchor="middle" class="node-sub">POST /runs/full</text>
+                  </g>
+
+                  <g class="arch-node" data-node="critique" tabindex="0">
+                    <rect x="574" y="97" width="170" height="56" rx="10" class="node-blue"/>
+                    <text x="659" y="121" text-anchor="middle" class="node-title">Peer Critique</text>
+                    <text x="659" y="138" text-anchor="middle" class="node-sub">Conflicts &amp; Blind Spots</text>
+                  </g>
+
+                  <g class="arch-node" data-node="graph" tabindex="0">
+                    <rect x="366" y="178" width="170" height="56" rx="10" class="node-purple"/>
+                    <text x="451" y="202" text-anchor="middle" class="node-title">LangGraph Graph</text>
+                    <text x="451" y="219" text-anchor="middle" class="node-sub">POST /runs/graph</text>
+                  </g>
+
+                  <g class="arch-node" data-node="board" tabindex="0">
+                    <rect x="574" y="178" width="170" height="56" rx="10" class="node-purple"/>
+                    <text x="659" y="202" text-anchor="middle" class="node-title">3-Reviewer Board</text>
+                    <text x="659" y="219" text-anchor="middle" class="node-sub">Science · Methods · QC</text>
+                  </g>
+
+                  <g class="arch-node" data-node="report" tabindex="0">
+                    <rect x="798" y="96" width="150" height="58" rx="10" class="node-dark"/>
+                    <text x="873" y="121" text-anchor="middle" class="node-title on-dark">Final Report</text>
+                    <text x="873" y="138" text-anchor="middle" class="node-sub on-dark">Trace + Provenance</text>
+                  </g>
+                </svg>
+              </div>
+              <div id="arch-inspector" class="arch-inspector">
+                <strong>Architecture Inspector:</strong> Select any node above to inspect its endpoint, safety policy, and role.
+              </div>
+            </div>
+
+            <div class="arch-two-col">
+              <div class="card">
+                <h2>Environment &amp; Scientific Stack</h2>
+                <div id="diag-grid" class="diag-grid"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Recent Provenance Runs</h2>
+                  <button id="btn-runs-refresh" class="ghost-btn" type="button">Refresh</button>
+                </div>
+                <div id="recent-runs-list" class="recent-runs-list"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Specialist Agent Roster (32)</h2>
+                  <p class="muted-small">All domain teams dynamically mapped to bench tools.</p>
+                </div>
+                <input id="arch-agent-filter" class="compact-input" style="max-width:260px;" type="search" placeholder="Filter agents or tools…" />
+              </div>
+              <div class="table-scroll">
+                <table class="data-table" id="arch-agent-table">
+                  <thead>
+                    <tr>
+                      <th>Agent</th>
+                      <th>Team / Domain</th>
+                      <th>Description</th>
+                      <th>Wired Bench Tools</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

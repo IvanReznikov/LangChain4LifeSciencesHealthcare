@@ -41,7 +41,10 @@ def _run_medical_agent(
             tool_results["medical_safety_gate"] = {"status": "error", "summary": str(e)}
 
     # ── PICO extraction for clinical research questions ──
-    if any(kw in question.lower() for kw in ['pico', 'clinical question', 'research question', 'evidence']):
+    if any(
+        kw in question.lower()
+        for kw in ["pico", "clinical question", "research question", "evidence"]
+    ):
         if "pico_extraction" in tools:
             try:
                 result = tools["pico_extraction"](question=question)
@@ -60,16 +63,24 @@ def _run_medical_agent(
 
     output["tool_results"] = tool_results
 
-    successes = [k for k, v in tool_results.items() if v.get("status") in ("success", "review_required")]
+    successes = [
+        k
+        for k, v in tool_results.items()
+        if v.get("status") in ("success", "review_required")
+    ]
     errors = [k for k, v in tool_results.items() if v.get("status") == "error"]
 
     if successes:
-        output["summary"] = f"Medical agent ran {len(tool_results)} tool(s): {', '.join(successes)}"
+        output["summary"] = (
+            f"Medical agent ran {len(tool_results)} tool(s): {', '.join(successes)}"
+        )
     elif errors:
         output["status"] = "error"
         output["summary"] = f"Medical tools failed: {', '.join(errors)}"
     else:
-        output["summary"] = "Medical safety gate passed. No specific medical tools matched — providing research-only context."
+        output["summary"] = (
+            "Medical safety gate passed. No specific medical tools matched — providing research-only context."
+        )
 
     output["warnings"].append(
         "Medical research support only. Public/synthetic/deidentified material only. "
@@ -80,12 +91,19 @@ def _run_medical_agent(
     return output
 
 
-register_agent(AgentMeta(
-    name="medical",
-    description="Medical research support agent — safety-gated (blocks clinical actions), FHIR resource inventory, PICO element extraction. Research only.",
-    domain="medical",
-    tool_names=["medical_safety_gate", "fhir_qc", "pico_extraction", "medical_knowledge"],
-    requires_llm=False,
-    is_safe_for_auto=False,  # Always requires user awareness
-    run_func=_run_medical_agent,
-))
+register_agent(
+    AgentMeta(
+        name="medical",
+        description="Medical research support agent — safety-gated (blocks clinical actions), FHIR resource inventory, PICO element extraction. Research only.",
+        domain="medical",
+        tool_names=[
+            "medical_safety_gate",
+            "fhir_qc",
+            "pico_extraction",
+            "medical_knowledge",
+        ],
+        requires_llm=False,
+        is_safe_for_auto=False,  # Always requires user awareness
+        run_func=_run_medical_agent,
+    )
+)

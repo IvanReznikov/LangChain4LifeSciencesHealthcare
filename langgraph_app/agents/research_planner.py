@@ -31,7 +31,10 @@ def _run_research_planner_agent(
             result = tools["research_planner_knowledge"](question=question)
             tool_results["research_planner_knowledge"] = result
         except Exception as e:
-            tool_results["research_planner_knowledge"] = {"status": "error", "summary": str(e)}
+            tool_results["research_planner_knowledge"] = {
+                "status": "error",
+                "summary": str(e),
+            }
 
     output["tool_results"] = tool_results
     successes = [k for k, v in tool_results.items() if v.get("status") == "success"]
@@ -51,11 +54,13 @@ def _run_research_planner_agent(
     return output
 
 
-register_agent(AgentMeta(
-    name="research_planner",
-    description="Research strategist — PhD roadmaps, grant strategy (NIH/ERC/etc.), experiment prioritization, literature gap analysis, publication strategy, career development. Like a senior PI advising on research direction. LLM-powered.",
-    domain="research",
-    tool_names=["research_planner_knowledge"],
-    requires_llm=True,
-    run_func=_run_research_planner_agent,
-))
+register_agent(
+    AgentMeta(
+        name="research_planner",
+        description="Research strategist — PhD roadmaps, grant strategy (NIH/ERC/etc.), experiment prioritization, literature gap analysis, publication strategy, career development. Like a senior PI advising on research direction. LLM-powered.",
+        domain="research",
+        tool_names=["research_planner_knowledge"],
+        requires_llm=True,
+        run_func=_run_research_planner_agent,
+    )
+)

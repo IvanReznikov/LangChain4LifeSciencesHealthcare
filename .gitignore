@@ -1,10 +1,31 @@
-__pycache__/
+notes/
+images/original_images/
 
-UPDATE_2026.md
-legacy
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# virtual envs
+.venv/
+venv/
+env/
+
+# secrets
 .env
-*.venv
-notes
-open-webui-fork/
 .webui_secret_key
+
+# local databases / caches
 webui.db
+*.sqlite3
+
+# OS noise
+Thumbs.db
+.DS_Store
+
+# legacy & external checkout
+legacy/
+open-webui-fork/

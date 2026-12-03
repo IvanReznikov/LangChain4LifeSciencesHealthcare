@@ -11,12 +11,13 @@ from dataclasses import dataclass, field
 @dataclass
 class AgentMeta:
     """Metadata for a discoverable agent."""
+
     name: str
     description: str
-    domain: str                          # chemistry | biology | medical | literature | discussion
+    domain: str  # chemistry | biology | medical | literature | discussion
     tool_names: list[str] = field(default_factory=list)  # Tools this agent can use
-    requires_llm: bool = True            # Does this agent need an LLM?
-    is_safe_for_auto: bool = True        # Can run without user explicit approval?
+    requires_llm: bool = True  # Does this agent need an LLM?
+    is_safe_for_auto: bool = True  # Can run without user explicit approval?
     run_func: Optional[Callable] = None  # The actual agent execution function
 
 
